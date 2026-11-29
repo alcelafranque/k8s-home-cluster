@@ -30,7 +30,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: wol-manager
-          image: ghcr.io/littleengineertt/wol_manager:latest@sha256:aa6455a86228d1f5088b788a21269fe3f32402a786ac6c07cf0c71a836c83c30
+          image: ghcr.io/littleengineertt/wol_manager:latest@sha256:9158646c1969204bb159b5293ce68a8f9cc9f17fc7aa62ec34b9c2a428ec850c
           imagePullPolicy: IfNotPresent
           envFrom:
             - secretRef:
