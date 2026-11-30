@@ -10,6 +10,8 @@ metadata:
     gethomepage.dev/name: LSOC
     gethomepage.dev/group: Tools
     gethomepage.dev/description: "LSO Colombes Volley management"
+    # pods are labelled lsoc-api, lsoc-worker and lsoc-frontend, not lsoc (the route name)
+    gethomepage.dev/pod-selector: "app.kubernetes.io/part-of=lsoc"
 spec:
   parentRefs:
   - name: one-gateway-for-all
