@@ -31,5 +31,7 @@ spec:
           value: "nosniff"
         - name: X-Frame-Options
           value: "SAMEORIGIN"
+        # Not "no-referrer": with it, browsers send "Origin: null" on form
+        # POSTs, which fails Django's CSRF origin check (Paperless login).
         - name: Referrer-Policy
-          value: "no-referrer"
+          value: "strict-origin-when-cross-origin"
