@@ -8,7 +8,7 @@ resources:
 helmCharts:
   - name: app-template
     repo: https://bjw-s-labs.github.io/helm-charts/
-    version: 5.3.0
+    version: 5.4.0
     releaseName: lidarr
     namespace: medias
     valuesFile: values.yaml
