@@ -31,7 +31,7 @@ librenms:
         cpu: 50m
         memory: 256Mi
       limits:
-        memory: 1Gi
+        memory: 2Gi
 
   snmp_scanner:
     enabled: false
