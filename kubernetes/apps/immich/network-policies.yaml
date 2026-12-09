@@ -80,8 +80,6 @@ spec:
               - 224.0.0.0/3
         - ipBlock:
             cidr: 2000::/3
-            except:
-              - 2001:67c:9ec:f3ff::/64
       ports:
         - protocol: TCP
           port: 443
