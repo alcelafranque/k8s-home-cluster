@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: homepage
 
 resources:
+  - network-policies.yaml
   - ingress.yaml
   - rbac.yaml
   - config.yaml

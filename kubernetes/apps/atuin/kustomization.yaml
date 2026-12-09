@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: atuin
 
 resources:
+  - network-policies.yaml
   - ingress.yaml
 
 helmCharts:

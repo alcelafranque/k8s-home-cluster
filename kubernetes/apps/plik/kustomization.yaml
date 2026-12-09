@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: plik
 
 resources:
+  - network-policies.yaml
   - ingress.yaml
   - secrets.yaml
 

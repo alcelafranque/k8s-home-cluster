@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: immich
 
 resources:
+  - network-policies.yaml
   - ingress.yaml
   - secrets.yaml
   - pvc.yaml

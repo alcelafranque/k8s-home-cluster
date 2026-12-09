@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: medias
 
 resources:
+  - network-policies.yaml
   - ./jellyfin
   - ./jellyseerr
   - ./jellystat

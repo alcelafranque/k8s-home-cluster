@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: paperless-ngx
 
 resources:
+  - network-policies.yaml
   - ingress.yaml
   - secrets.yaml
 

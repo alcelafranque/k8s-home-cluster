@@ -27,6 +27,7 @@ configMapGenerator:
       - SMS_GATEWAY__VALIDATION__ALLOWED_PREFIXES=["+33"]
 
 resources:
+  - network-policies.yaml
   - secret.yaml
   - deployment.yaml
   - service.yaml

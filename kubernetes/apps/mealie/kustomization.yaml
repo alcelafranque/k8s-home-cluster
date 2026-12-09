@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: mealie
 
 resources:
+  - network-policies.yaml
   - ingress.yaml
   - secrets.yaml
 

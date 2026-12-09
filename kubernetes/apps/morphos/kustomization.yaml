@@ -7,6 +7,7 @@ images:
     newTag: 0.6.0
 
 resources:
+  - network-policies.yaml
   - deployment.yaml
   - ingress.yaml
   - service.yaml

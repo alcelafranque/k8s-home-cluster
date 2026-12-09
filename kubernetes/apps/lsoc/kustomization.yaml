@@ -26,6 +26,7 @@ configMapGenerator:
       - FORWARDED_ALLOW_IPS=*
 
 resources:
+  - network-policies.yaml
   - secret.yaml
   - backend.yaml
   - frontend.yaml

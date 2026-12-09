@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: syncthing-relay
 
 resources:
+  - network-policies.yaml
   - deployment.yaml
   - pvc.yaml
   - service.yaml

@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: bichon
 
 resources:
+  - network-policies.yaml
   - deployment.yaml
   - ingress.yaml
   - pvc.yaml

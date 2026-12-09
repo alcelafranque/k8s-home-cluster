@@ -61,6 +61,14 @@ Everything is GitOps-managed by ArgoCD from `main`. To rebuild from scratch:
    The `openbao` `ClusterSecretStore` then becomes ready and every `ExternalSecret` resolves.
 5. **Storage and data**: `rook-ceph-operator`, `rook-ceph-cluster` and `ceph-csi-drivers` are synced **manually**, in this order (see their READMEs). PVC data is restored from Kopiur snapshots and PostgreSQL from the CNPG barman backups on Backblaze B2.
 
+## Application Network Policies
+
+Each application namespace has one `network-policies.yaml` included in its Kustomize resources. The `medias` and `home` files live in their respective parent directories. The `monitoring` file lives in `kubernetes/apps/k8s-monitoring/` and covers Grafana, Loki and Mimir. In dedicated application namespaces, pods can communicate on all ports within their namespace and share its external access rules. In mixed namespaces, selectors limit enforcement to application pods. LSOC keeps gateway-only ingress to its API because it trusts forwarded client addresses. The scope excludes Ceph, pods using `hostNetwork`, and cluster infrastructure such as Argo CD, Cilium and Envoy Gateway.
+
+Argo CD applies the rules when it syncs each owning Application. Run `./scripts/validate-manifests.sh` to validate the manifests and check Cilium drop events after sync, including during scheduled jobs. To roll back a namespace, remove its `network-policies.yaml` resource entry in Git and sync with pruning.
+
+The public HTTP(S) rules use CIDR ranges. For tighter Internet allowlists, add application-specific Cilium FQDN rules and remove the corresponding CIDR allow rules. The Kubernetes and Cilium allow rules are additive.
+
 ## 📚 Learning Journey
 
 This is a living project where I'm constantly:

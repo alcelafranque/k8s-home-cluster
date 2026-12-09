@@ -3,6 +3,7 @@ kind: Kustomization
 
 namespace: miniflux
 resources:
+- network-policies.yaml
 - secrets.yaml
 - miniflux.yaml
 - service.yaml

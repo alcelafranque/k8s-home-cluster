@@ -12,5 +12,6 @@ helmCharts:
     valuesFile: values.yaml
 
 resources:
+  - network-policies.yaml
   - namespace.yaml
   - secrets.yaml

@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: actual
 
 resources:
+  - network-policies.yaml
   - ingress.yaml
 
 helmCharts:

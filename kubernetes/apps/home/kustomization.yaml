@@ -3,5 +3,6 @@ kind: Kustomization
 namespace: home
 
 resources:
+  - network-policies.yaml
   - ./homeassistant
   - ./node-red
