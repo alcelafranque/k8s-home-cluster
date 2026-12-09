@@ -1,32 +1,15 @@
-# The API keeps its gateway-only ingress because it trusts X-Forwarded-For.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: lsoc-internal-ingress
+  name: lsoc-network
 spec:
-  podSelector:
-    matchExpressions:
-      - key: app.kubernetes.io/name
-        operator: NotIn
-        values:
-          - lsoc-api
+  podSelector: {}
   policyTypes:
     - Ingress
+    - Egress
   ingress:
     - from:
         - podSelector: {}
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: lsoc-frontend-from-gateway
-spec:
-  podSelector:
-    matchLabels:
-      app.kubernetes.io/name: lsoc-frontend
-  policyTypes:
-    - Ingress
-  ingress:
     - from:
         - namespaceSelector:
             matchLabels:
@@ -36,16 +19,9 @@ spec:
               gateway.envoyproxy.io/owning-gateway-name: one-gateway-for-all
       ports:
         - protocol: TCP
+          port: 8000
+        - protocol: TCP
           port: 8080
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: lsoc-egress
-spec:
-  podSelector: {}
-  policyTypes:
-    - Egress
   egress:
     - to:
         - podSelector: {}

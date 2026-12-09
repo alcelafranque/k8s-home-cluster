@@ -20,9 +20,7 @@ configMapGenerator:
       - LSOC_S3_REGION=eu-central-003
       - LSOC_S3_ENDPOINT_URL=https://s3.eu-central-003.backblazeb2.com
       - LSOC_S3_PUBLIC_URL=https://s3.eu-central-003.backblazeb2.com/agc-management
-      # Only Envoy reaches the API (see network-policy.yaml) and it strips any
-      # client-supplied X-Forwarded-For: the header holds the real client IP,
-      # which the login rate limit relies on.
+      # Forwarded client addresses are trusted from both Envoy and local LSOC pods.
       - FORWARDED_ALLOW_IPS=*
 
 resources:
@@ -30,5 +28,4 @@ resources:
   - secret.yaml
   - backend.yaml
   - frontend.yaml
-  - network-policy.yaml
   - ingress.yaml

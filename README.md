@@ -63,7 +63,7 @@ Everything is GitOps-managed by ArgoCD from `main`. To rebuild from scratch:
 
 ## Application Network Policies
 
-Each application namespace has one `network-policies.yaml` included in its Kustomize resources. The `medias` and `home` files live in their respective parent directories. The `monitoring` file lives in `kubernetes/apps/k8s-monitoring/` and covers Grafana, Loki and Mimir. In dedicated application namespaces, pods can communicate on all ports within their namespace and share its external access rules. In mixed namespaces, selectors limit enforcement to application pods. LSOC keeps gateway-only ingress to its API because it trusts forwarded client addresses. The scope excludes Ceph, pods using `hostNetwork`, and cluster infrastructure such as Argo CD, Cilium and Envoy Gateway.
+Each application namespace has one `network-policies.yaml` included in its Kustomize resources. The `medias` and `home` files live in their respective parent directories. The `monitoring` file lives in `kubernetes/apps/k8s-monitoring/` and covers Grafana, Loki and Mimir. In dedicated application namespaces, pods can communicate on all ports within their namespace and share its external access rules. In mixed namespaces, selectors limit enforcement to application pods. The scope excludes Ceph, pods using `hostNetwork`, and cluster infrastructure such as Argo CD, Cilium and Envoy Gateway.
 
 Argo CD applies the rules when it syncs each owning Application. Run `./scripts/validate-manifests.sh` to validate the manifests and check Cilium drop events after sync, including during scheduled jobs. To roll back a namespace, remove its `network-policies.yaml` resource entry in Git and sync with pruning.
 
