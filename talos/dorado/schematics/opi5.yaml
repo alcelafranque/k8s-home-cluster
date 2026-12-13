@@ -1,0 +1,9 @@
+overlay:
+  name: orangepi-5-plus
+  image: siderolabs/sbc-rockchip
+customization:
+  systemExtensions:
+    officialExtensions:
+      - siderolabs/iscsi-tools
+      - siderolabs/nvme-cli
+      - siderolabs/util-linux-tools

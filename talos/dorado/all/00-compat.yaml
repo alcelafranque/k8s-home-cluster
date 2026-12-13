@@ -1,0 +1,19 @@
+# Documents that `talosctl gen config` only emits for clusters created with Talos >= 1.14.
+# This cluster was created before 1.14, so they are dropped to keep its current behaviour.
+# Remove an entry here to opt into the corresponding feature.
+
+# Workload isolation (sandboxd): breaks the in-tree iSCSI volume plugin.
+apiVersion: v1alpha1
+kind: SecurityProfileConfig
+$patch: delete
+---
+# Periodic fstrim of eligible filesystems (weekly).
+apiVersion: v1alpha1
+kind: FilesystemTrimConfig
+$patch: delete
+---
+# nosuid/nodev mount options on EPHEMERAL (/var).
+apiVersion: v1alpha1
+kind: VolumeConfig
+name: EPHEMERAL
+$patch: delete

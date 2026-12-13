@@ -4,23 +4,27 @@
 version: 3
 
 tasks:
-  config:
-    desc: "Generate Talos cluster config YAML files"
+  apply:
+    desc: "Apply Talos machine configs (shows the diff and asks for confirmation; extra flags after --)"
     requires:
       vars:
         - CLUSTER
     dir: "./{{.CLUSTER}}"
-    cmds:
-      - "talhelper genconfig --no-gitignore"
-      - "talhelper gencommand apply -o ./{{.CLUSTER}}/clusterconfig --extra-flags --insecure"
+    cmd: "topf apply {{.CLI_ARGS}}"
+
+  upgrade:
+    desc: "Upgrade Talos on nodes whose version or schematic differs from topf.yaml (extra flags after --)"
+    requires:
+      vars:
+        - CLUSTER
+    dir: "./{{.CLUSTER}}"
+    cmd: "topf upgrade {{.CLI_ARGS}}"
+
   reset:
-    desc: "Reset a particular node"
+    desc: "Reset a particular node by hostname, wiping STATE and EPHEMERAL"
     requires:
       vars:
         - CLUSTER
         - TALOS_NODE
-    prompt: "Reset {{.TALOS_NODE}}?"
-    cmd: "talosctl --talosconfig ./{{.CLUSTER}}/clusterconfig/talosconfig -n {{.TALOS_NODE}} -e {{.TALOS_NODE}} reset --graceful=false --reboot --system-labels-to-wipe EPHEMERAL --system-labels-to-wipe STATE"
-    preconditions:
-      - test -f ./{{.CLUSTER}}/clusterconfig/talosconfig
-      - talosctl config info >/dev/null 2>&1
+    dir: "./{{.CLUSTER}}"
+    cmd: "topf --nodes-filter '^{{.TALOS_NODE}}$' reset --full=false --graceful=false"

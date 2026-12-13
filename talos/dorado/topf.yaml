@@ -1,0 +1,34 @@
+# https://postfinance.github.io/topf/
+#
+# Patches are merged in order: all/ -> control-plane/ or worker/ -> node/<host>/
+# (lexicographical order within each folder, *.yaml.tpl files are Go templates).
+
+clusterName: dorado
+clusterEndpoint: https://10.243.2.55:6443
+secretsPath: secrets.yaml
+
+# renovate: datasource=docker depName=ghcr.io/siderolabs/installer
+talosVersion: "v1.14.8"
+# Must match the running version: upgrade with `talosctl upgrade-k8s --to <version>`
+# first, then bump here (topf apply would change it without any compatibility check).
+# renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
+kubernetesVersion: "v1.37.4"
+
+# Default Image Factory schematic (Orange Pi 5 Plus), overridden per node below.
+schematicId: "@schematics/opi5.yaml"
+
+# Default per-node values used by all/03-machine.yaml.tpl, overridable in nodes[].data.
+data:
+  iface: enP4p65s0
+  disk: /dev/mmcblk1
+
+nodes:
+  - { host: m1, ip: 10.243.2.58, role: control-plane }
+  - { host: m2, ip: 10.243.2.56, role: control-plane }
+  - { host: m3, ip: 10.243.2.57, role: control-plane }
+  - host: w1
+    ip: 10.243.2.25
+    role: worker
+    platform: nocloud
+    schematicId: "@schematics/vm.yaml"
+    data: { iface: eth0, disk: /dev/vda }

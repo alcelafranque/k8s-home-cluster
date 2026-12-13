@@ -1,0 +1,21 @@
+apiVersion: v1alpha1
+kind: KubeNetworkConfig
+podSubnets: [100.64.0.0/16, fd86:d8e7:4cef::/56]
+serviceSubnets: [100.80.0.0/12, fd86:3864:ad47::/112]
+---
+apiVersion: v1alpha1
+kind: KubeletConfig
+extraArgs:
+  rotate-server-certificates: "true"
+---
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+labels:
+  topology.kubernetes.io/region: Paris
+  topology.kubernetes.io/zone: dorado
+---
+apiVersion: v1alpha1
+kind: ResolverConfig
+nameservers:
+  - address: 10.243.3.254
+  - address: 8.8.8.8
