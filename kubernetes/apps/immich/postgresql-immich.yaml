@@ -6,7 +6,9 @@ metadata:
 spec:
   instances: 1
   # VectorChord (successor of pgvecto.rs, required by immich >= 3.0)
-  imageName: ghcr.io/tensorchord/cloudnative-vectorchord:16.14-1.1.1
+  # Major version change triggers CNPG's offline in-place pg_upgrade; keep the
+  # same VectorChord version so the vchordrq indexes are carried over as-is
+  imageName: ghcr.io/tensorchord/cloudnative-vectorchord:18.6-1.1.1
   enableSuperuserAccess: true
   primaryUpdateStrategy: unsupervised
   primaryUpdateMethod: restart ##@@ Cannot use switchover with 1 instance
@@ -39,22 +41,37 @@ spec:
         passwordSecret:
           name: immich-db-secret
 
-  backup:
-    barmanObjectStore:
-      destinationPath: "s3://backup-k8s-psql-immich"
-      endpointURL: "https://s3.eu-central-003.backblazeb2.com"
-      s3Credentials:
-        accessKeyId:
-          name: s3-immich
-          key: ACCESS_KEY_ID
-        secretAccessKey:
-          name: s3-immich
-          key: ACCESS_SECRET_KEY
-      data:
-        compression: bzip2
-      wal:
-        compression: bzip2
-    retentionPolicy: "30d"
+  # WAL archiving and base backups through the Barman Cloud plugin sidecar
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: immich-postgres-backblaze
+        # pg_upgrade resets the system ID and timeline: one archive per major
+        # version keeps the PostgreSQL 16 backups (immich-postgres/) restorable
+        serverName: immich-postgres-pg18
+---
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: immich-postgres-backblaze
+  namespace: immich
+spec:
+  configuration:
+    destinationPath: "s3://backup-k8s-psql-immich"
+    endpointURL: "https://s3.eu-central-003.backblazeb2.com"
+    s3Credentials:
+      accessKeyId:
+        name: s3-immich
+        key: ACCESS_KEY_ID
+      secretAccessKey:
+        name: s3-immich
+        key: ACCESS_SECRET_KEY
+    data:
+      compression: bzip2
+    wal:
+      compression: bzip2
+  retentionPolicy: "30d"
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: ScheduledBackup
@@ -66,3 +83,6 @@ spec:
   backupOwnerReference: self
   cluster:
     name: immich-postgres
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io

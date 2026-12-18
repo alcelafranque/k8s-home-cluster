@@ -10,6 +10,14 @@ helmCharts:
     repo: https://cloudnative-pg.github.io/charts
     includeCRDs: true
     version: 0.30.0
+  # Barman Cloud backups: replaces the in-tree barmanObjectStore removed in
+  # CNPG 1.32. Must run in the operator namespace; TLS through cert-manager.
+  - namespace: cnpg-system
+    name: plugin-barman-cloud
+    releaseName: plugin-barman-cloud
+    repo: https://cloudnative-pg.github.io/charts
+    includeCRDs: true
+    version: 0.9.0
 
 resources:
   - network-policies.yaml
