@@ -24,6 +24,15 @@ spec:
     - path:
         type: PathPrefix
         value: /api
+    filters:
+    # Forward only the client address detected by Envoy (the visitor behind
+    # Cloudflare), never entries supplied by the client: the API trusts the
+    # leftmost X-Forwarded-For entry (FORWARDED_ALLOW_IPS=*).
+    - type: RequestHeaderModifier
+      requestHeaderModifier:
+        set:
+        - name: X-Forwarded-For
+          value: "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
     backendRefs:
     - name: lsoc-api
       port: 8000
@@ -31,6 +40,12 @@ spec:
     - path:
         type: PathPrefix
         value: /
+    filters:
+    - type: RequestHeaderModifier
+      requestHeaderModifier:
+        set:
+        - name: X-Forwarded-For
+          value: "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
     backendRefs:
     - name: lsoc-frontend
       port: 80
@@ -76,3 +91,24 @@ spec:
         scheme: https
         hostname: www.lsoc-volley.fr
         statusCode: 301
+---
+# Overrides the gateway's GeoIP policy for these routes: the site is served
+# through Cloudflare and must stay reachable from any country.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: lsoc-allow-all
+  namespace: lsoc
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: lsoc
+  - group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: lsoc-apex-redirect
+  - group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: lsoc-http-redirect
+  authorization:
+    defaultAction: Allow
