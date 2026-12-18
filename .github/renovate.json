@@ -63,6 +63,13 @@
       "matchDatasources": ["docker"],
       "matchPackageNames": ["ghcr.io/siderolabs/installer", "ghcr.io/siderolabs/kubelet"],
       "automerge": false
+    },
+    {
+      "description": "Immich major releases carry irreversible database migrations and breaking changes, and are reviewed by hand",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/immich-app/immich-server"],
+      "matchUpdateTypes": ["major"],
+      "automerge": false
     }
   ]
 }
