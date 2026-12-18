@@ -13,40 +13,12 @@ spec:
     optional: false
   clientIPDetection:
     # PROXY protocol restores remoteAddress before HTTP/GeoIP processing.
-    # X-Forwarded-For is only trusted when that address is a Cloudflare edge
-    # (proxied hosts such as www.lsoc-volley.fr): the client is then the
-    # rightmost non-Cloudflare entry. Any other client keeps its connection
-    # address and its X-Forwarded-For is ignored for detection, GeoIP and
-    # authorization. Envoy still appends the connection address and forwards
-    # the header, so backends may receive client-supplied entries on the left.
-    # Ranges: https://www.cloudflare.com/ips/
-    xForwardedFor:
-      trustedCIDRs:
-        - 173.245.48.0/20
-        - 103.21.244.0/22
-        - 103.22.200.0/22
-        - 103.31.4.0/22
-        - 141.101.64.0/18
-        - 108.162.192.0/18
-        - 190.93.240.0/20
-        - 188.114.96.0/20
-        - 197.234.240.0/22
-        - 198.41.128.0/17
-        - 162.158.0.0/15
-        - 104.16.0.0/13
-        - 104.24.0.0/14
-        - 172.64.0.0/13
-        - 131.0.72.0/22
-        - 2400:cb00::/32
-        - 2606:4700::/32
-        - 2803:f800::/32
-        - 2405:b500::/32
-        - 2405:8100::/32
-        - 2a06:98c0::/29
-        - 2c0f:f248::/32
+    # Never trust an X-Forwarded-For header supplied by an Internet client.
+    directSourceIP: {}
   headers:
     earlyRequestHeaders:
       remove:
+        - X-Forwarded-For
         # An unknown IP must not inherit a client-supplied GeoIP result.
         - x-eg-internal-geoip-country
     # Applied to every response served through this Gateway. No CSP here on
