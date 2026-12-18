@@ -6,7 +6,9 @@ metadata:
 spec:
   instances: 1
   # VectorChord (successor of pgvecto.rs, required by immich >= 3.0)
-  imageName: ghcr.io/tensorchord/cloudnative-vectorchord:16.14-1.1.1
+  # Major version change triggers CNPG's offline in-place pg_upgrade; keep the
+  # same VectorChord version so the vchordrq indexes are carried over as-is
+  imageName: ghcr.io/tensorchord/cloudnative-vectorchord:18.6-1.1.1
   enableSuperuserAccess: true
   primaryUpdateStrategy: unsupervised
   primaryUpdateMethod: restart ##@@ Cannot use switchover with 1 instance
@@ -45,8 +47,9 @@ spec:
       isWALArchiver: true
       parameters:
         barmanObjectName: immich-postgres-backblaze
-        # Same archive as the former in-tree barmanObjectStore
-        serverName: immich-postgres
+        # pg_upgrade resets the system ID and timeline: one archive per major
+        # version keeps the PostgreSQL 16 backups (immich-postgres/) restorable
+        serverName: immich-postgres-pg18
 ---
 apiVersion: barmancloud.cnpg.io/v1
 kind: ObjectStore
