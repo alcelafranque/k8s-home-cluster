@@ -55,6 +55,7 @@ machine-learning:
   persistence:
     cache:
       enabled: true
-      size: 20Gi
+      # v4 defaults to the "v2" model revision: room for old and new models
+      size: 50Gi
       type: persistentVolumeClaim
       accessMode: ReadWriteOnce
