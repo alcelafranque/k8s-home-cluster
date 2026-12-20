@@ -39,22 +39,36 @@ spec:
         passwordSecret:
           name: immich-db-secret
 
-  backup:
-    barmanObjectStore:
-      destinationPath: "s3://backup-k8s-psql-immich"
-      endpointURL: "https://s3.eu-central-003.backblazeb2.com"
-      s3Credentials:
-        accessKeyId:
-          name: s3-immich
-          key: ACCESS_KEY_ID
-        secretAccessKey:
-          name: s3-immich
-          key: ACCESS_SECRET_KEY
-      data:
-        compression: bzip2
-      wal:
-        compression: bzip2
-    retentionPolicy: "30d"
+  # WAL archiving and base backups through the Barman Cloud plugin sidecar
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: immich-postgres-backblaze
+        # Same archive as the former in-tree barmanObjectStore
+        serverName: immich-postgres
+---
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: immich-postgres-backblaze
+  namespace: immich
+spec:
+  configuration:
+    destinationPath: "s3://backup-k8s-psql-immich"
+    endpointURL: "https://s3.eu-central-003.backblazeb2.com"
+    s3Credentials:
+      accessKeyId:
+        name: s3-immich
+        key: ACCESS_KEY_ID
+      secretAccessKey:
+        name: s3-immich
+        key: ACCESS_SECRET_KEY
+    data:
+      compression: bzip2
+    wal:
+      compression: bzip2
+  retentionPolicy: "30d"
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: ScheduledBackup
@@ -66,3 +80,6 @@ spec:
   backupOwnerReference: self
   cluster:
     name: immich-postgres
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
