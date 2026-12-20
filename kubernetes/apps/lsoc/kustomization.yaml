@@ -21,8 +21,8 @@ configMapGenerator:
       - LSOC_S3_ENDPOINT_URL=https://s3.eu-central-003.backblazeb2.com
       - LSOC_S3_PUBLIC_URL=https://s3.eu-central-003.backblazeb2.com/agc-management
       # Forwarded client addresses are trusted from both Envoy and local LSOC pods.
-      # Safe with "*" only because Envoy overwrites X-Forwarded-For with the
-      # detected client address (see ingress.yaml).
+      # Safe with "*" only because Envoy sends a single X-Forwarded-For
+      # address: CF-Connecting-IP or the connection address (see ingress.yaml).
       - FORWARDED_ALLOW_IPS=*
 
 resources:
