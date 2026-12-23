@@ -12,7 +12,7 @@ talosVersion: "v1.14.8"
 # Must match the running version: upgrade with `talosctl upgrade-k8s --to <version>`
 # first, then bump here (topf apply would change it without any compatibility check).
 # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
-kubernetesVersion: "v1.37.4"
+kubernetesVersion: "v1.38.0"
 
 # Default Image Factory schematic (Orange Pi 5 Plus), overridden per node below.
 schematicId: "@schematics/opi5.yaml"
