@@ -26,7 +26,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: calibre
-          image: crocodilestick/calibre-web-automated:v4.0.8
+          image: crocodilestick/calibre-web-automated:v5.0.0
           imagePullPolicy: IfNotPresent
           env:
             - name: PUID
