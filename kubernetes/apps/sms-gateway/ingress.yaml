@@ -84,3 +84,21 @@ spec:
         clientCIDRs:
         - 45.151.156.0/24
         - 2a07:22c1:11::/48
+---
+# Releases after 0.2.0 close the connections left idle for
+# server.header_timeout_secs (30 s by default). Envoy keeps idle upstream
+# connections for 1 h by default and could send a request on one being closed
+# (502/503): it has to close them first.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: sms-gateway-idle-timeout
+  namespace: sms-gateway
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: sms-gateway
+  timeout:
+    http:
+      connectionIdleTimeout: 20s
