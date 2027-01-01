@@ -111,12 +111,6 @@ spec:
             - name: mx-imaps
               containerPort: 2993
               protocol: TCP
-            - name: lan-submissions
-              containerPort: 1465
-              protocol: TCP
-            - name: lan-imaps
-              containerPort: 1993
-              protocol: TCP
             - name: http
               containerPort: 8080
               protocol: TCP

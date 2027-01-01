@@ -33,14 +33,6 @@ spec:
           port: 2465
         - protocol: TCP
           port: 2993
-    - from:
-        - ipBlock:
-            cidr: 10.243.0.0/16
-      ports:
-        - protocol: TCP
-          port: 1465
-        - protocol: TCP
-          port: 1993
   egress:
     - to:
         - namespaceSelector:

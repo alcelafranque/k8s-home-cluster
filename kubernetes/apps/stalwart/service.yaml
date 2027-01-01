@@ -50,33 +50,3 @@ spec:
       port: 2993
       targetPort: mx-imaps
       protocol: TCP
----
-# Submission and IMAP for LAN clients, without the PROXY protocol.
-apiVersion: v1
-kind: Service
-metadata:
-  name: stalwart-lan
-  labels:
-    app.kubernetes.io/name: stalwart
-  annotations:
-    lbipam.cilium.io/ips: "10.243.255.25"
-spec:
-  type: LoadBalancer
-  ipFamilyPolicy: SingleStack
-  ipFamilies:
-    - IPv4
-  # Keeps the client address: auto-ban must never ban a node.
-  externalTrafficPolicy: Local
-  loadBalancerSourceRanges:
-    - 10.243.0.0/16
-  selector:
-    app.kubernetes.io/name: stalwart
-  ports:
-    - name: lan-submissions
-      port: 465
-      targetPort: lan-submissions
-      protocol: TCP
-    - name: lan-imaps
-      port: 993
-      targetPort: lan-imaps
-      protocol: TCP
