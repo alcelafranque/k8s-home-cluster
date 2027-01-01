@@ -58,6 +58,7 @@ spec:
       - paperless-gpt
       - paperless-ngx
       - rat-king
+      - stalwart
       - syncthing-relay
       - wol-manager
   credentialProjection:

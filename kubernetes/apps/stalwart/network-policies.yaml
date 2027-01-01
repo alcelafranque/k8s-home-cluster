@@ -1,0 +1,70 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: stalwart-network
+spec:
+  # Also covers the kopiur mover pods, whose egress is allowed by the
+  # kopiur-mover-egress CiliumClusterwideNetworkPolicy.
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Only the Gateway may reach the HTTP port: Stalwart trusts the
+    # X-Forwarded-For header it receives there.
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: envoy-gateway-system
+          podSelector:
+            matchLabels:
+              gateway.envoyproxy.io/owning-gateway-name: one-gateway-for-all
+      ports:
+        - protocol: TCP
+          port: 8080
+    # loopback of edge1 (HAProxy, PROXY protocol)
+    - from:
+        - ipBlock:
+            cidr: 10.254.1.1/32
+      ports:
+        - protocol: TCP
+          port: 2525
+        - protocol: TCP
+          port: 2465
+        - protocol: TCP
+          port: 2993
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: TCP
+          port: 53
+        - protocol: UDP
+          port: 53
+    # SMTP2GO relay (465), web admin bundle and spam filter rules (443).
+    # Keep 25 closed: without a usable relay route, Stalwart falls back to
+    # delivering straight to the recipient's MX.
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 0.0.0.0/8
+              - 10.0.0.0/8
+              - 100.64.0.0/10
+              - 127.0.0.0/8
+              - 169.254.0.0/16
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+              - 224.0.0.0/3
+        - ipBlock:
+            cidr: 2000::/3
+      ports:
+        - protocol: TCP
+          port: 465
+        - protocol: TCP
+          port: 443

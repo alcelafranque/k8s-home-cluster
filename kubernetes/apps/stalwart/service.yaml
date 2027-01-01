@@ -1,0 +1,52 @@
+# Web admin, published on the Gateway.
+apiVersion: v1
+kind: Service
+metadata:
+  name: stalwart
+  labels:
+    app.kubernetes.io/name: stalwart
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: stalwart
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      protocol: TCP
+---
+# Public mail ports, relayed by the HAProxy of edge1 with the PROXY protocol.
+apiVersion: v1
+kind: Service
+metadata:
+  name: stalwart-mx
+  labels:
+    app.kubernetes.io/name: stalwart
+  annotations:
+    lbipam.cilium.io/ips: "10.243.255.3"
+spec:
+  type: LoadBalancer
+  ipFamilyPolicy: SingleStack
+  ipFamilies:
+    - IPv4
+  # Keeps the HAProxy address as source: after SNAT, Stalwart would no longer
+  # trust the PROXY header.
+  externalTrafficPolicy: Local
+  # loopback of edge1
+  loadBalancerSourceRanges:
+    - 10.254.1.1/32
+  selector:
+    app.kubernetes.io/name: stalwart
+  ports:
+    - name: mx-smtp
+      port: 2525
+      targetPort: mx-smtp
+      protocol: TCP
+    - name: mx-submissions
+      port: 2465
+      targetPort: mx-submissions
+      protocol: TCP
+    - name: mx-imaps
+      port: 2993
+      targetPort: mx-imaps
+      protocol: TCP

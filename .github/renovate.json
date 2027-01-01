@@ -70,6 +70,12 @@
       "matchPackageNames": ["ghcr.io/immich-app/immich-server"],
       "matchUpdateTypes": ["major"],
       "automerge": false
+    },
+    {
+      "description": "Stalwart releases can change the configuration schema and the data store, and are reviewed by hand",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["stalwartlabs/stalwart"],
+      "automerge": false
     }
   ]
 }
