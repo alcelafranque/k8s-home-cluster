@@ -39,5 +39,6 @@ resources:
   - rook-ceph-operator.yaml
   - shelfmark.yaml
   - sms-gateway.yaml
+  - stalwart.yaml
   - syncthing-relay.yaml
   - wol-manager.yaml

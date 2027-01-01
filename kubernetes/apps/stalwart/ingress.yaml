@@ -1,0 +1,66 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: stalwart
+  annotations:
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/icon: stalwart.png
+    gethomepage.dev/name: Stalwart
+    gethomepage.dev/description: Mail server
+    gethomepage.dev/group: Tools
+spec:
+  parentRefs:
+    - name: one-gateway-for-all
+      namespace: envoy-gateway-system
+      sectionName: https
+  hostnames:
+    - stalwart.as62430.net
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      # Live logs and JMAP notifications are long-lived responses.
+      timeouts:
+        request: "0s"
+      backendRefs:
+        - name: stalwart
+          port: 8080
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: stalwart-http-redirect
+spec:
+  parentRefs:
+    - name: one-gateway-for-all
+      namespace: envoy-gateway-system
+      sectionName: http
+  hostnames:
+    - stalwart.as62430.net
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 301
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: stalwart-ip-allowlist
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: stalwart
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: stalwart-http-redirect
+  authorization:
+    defaultAction: Deny
+    rules:
+      - action: Allow
+        principal:
+          clientCIDRs:
+            - 2001:67c:9ec::/48
