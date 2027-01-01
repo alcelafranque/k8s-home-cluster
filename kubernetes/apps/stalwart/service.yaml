@@ -23,7 +23,7 @@ metadata:
   labels:
     app.kubernetes.io/name: stalwart
   annotations:
-    lbipam.cilium.io/ips: "10.243.255.26"
+    lbipam.cilium.io/ips: "10.243.255.3"
 spec:
   type: LoadBalancer
   ipFamilyPolicy: SingleStack
