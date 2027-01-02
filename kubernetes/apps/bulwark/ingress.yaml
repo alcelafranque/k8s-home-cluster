@@ -1,0 +1,85 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: bulwark
+  annotations:
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/icon: mdi-email
+    gethomepage.dev/name: Webmail
+    gethomepage.dev/description: Mail, calendar and contacts
+    gethomepage.dev/group: Tools
+spec:
+  parentRefs:
+    - name: one-gateway-for-all
+      namespace: envoy-gateway-system
+      sectionName: https
+  hostnames:
+    - webmail.as62430.net
+  rules:
+    # Stalwart only accepts token sign-in from its own origin, so JMAP and
+    # sign-in share the host name of the webmail. The web admin is not exposed.
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /jmap
+        - path:
+            type: PathPrefix
+            value: /.well-known
+        - path:
+            type: PathPrefix
+            value: /api/auth
+        - path:
+            type: PathPrefix
+            value: /auth
+      # JMAP notifications are long-lived responses.
+      timeouts:
+        request: "0s"
+      backendRefs:
+        - name: stalwart
+          namespace: stalwart
+          port: 8080
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: bulwark
+          port: 8080
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: bulwark-http-redirect
+spec:
+  parentRefs:
+    - name: one-gateway-for-all
+      namespace: envoy-gateway-system
+      sectionName: http
+  hostnames:
+    - webmail.as62430.net
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 301
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: bulwark-ip-allowlist
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: bulwark
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: bulwark-http-redirect
+  authorization:
+    defaultAction: Deny
+    rules:
+      - action: Allow
+        principal:
+          clientCIDRs:
+            - 2001:67c:9ec::/48

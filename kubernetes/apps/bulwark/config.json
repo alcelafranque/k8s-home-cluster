@@ -1,0 +1,6 @@
+{
+  "appName": "Webmail",
+  "jmapServerUrl": "https://webmail.as62430.net",
+  "allowCustomJmapEndpoint": false,
+  "noThirdPartyTraffic": true
+}
