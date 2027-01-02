@@ -63,4 +63,20 @@ spec:
       - action: Allow
         principal:
           clientCIDRs:
+            - 10.243.0.0/16
             - 2001:67c:9ec::/48
+---
+# The webmail publishes JMAP and sign-in on its own host name.
+apiVersion: gateway.networking.k8s.io/v1
+kind: ReferenceGrant
+metadata:
+  name: bulwark
+spec:
+  from:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      namespace: bulwark
+  to:
+    - group: ""
+      kind: Service
+      name: stalwart
