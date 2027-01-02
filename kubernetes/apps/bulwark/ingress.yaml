@@ -67,8 +67,10 @@ spec:
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: SecurityPolicy
 metadata:
-  name: bulwark-ip-allowlist
+  name: bulwark-public
 spec:
+  # Override the gateway's GeoIP policy: the webmail is reachable from any
+  # country.
   targetRefs:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
@@ -77,9 +79,4 @@ spec:
       kind: HTTPRoute
       name: bulwark-http-redirect
   authorization:
-    defaultAction: Deny
-    rules:
-      - action: Allow
-        principal:
-          clientCIDRs:
-            - 2001:67c:9ec::/48
+    defaultAction: Allow
