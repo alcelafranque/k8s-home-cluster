@@ -63,6 +63,7 @@ spec:
       - action: Allow
         principal:
           clientCIDRs:
+            - 10.243.0.0/16
             - 2001:67c:9ec::/48
 ---
 # The webmail publishes JMAP and sign-in on its own host name.
